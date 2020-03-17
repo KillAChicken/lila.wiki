@@ -1,0 +1,10 @@
+Welcome to the lila wiki!
+=========================
+Lila is a python implementation of `Siren <https://github.com/kevinswiber/siren>`_ protocol.
+
+There are several goals:
+
+#. Encapsulate component restrictions, helping lila clients to focus on data manipulation instead of validation.
+#. Provide serialization means in order to simplify integration into different projects.
+
+The implementation tries to be strict enough in order to take care of compulsory restrictions (MUST-statements), but has no intention to force anything. Hence none of SHOULD-statements is enforced (even with warnings) and some ways for extension are provided.
