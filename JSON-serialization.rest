@@ -1,0 +1,164 @@
+Lila provides means to serialize Siren components into or from JSON.
+
+Parser
+------
+JSON parser has methods to parse individual components. The following code uses common Siren example and parse different components individually:
+
+.. code-block:: python
+
+    from lila.serialization.json.parser import JSONParser
+
+    entity_data = {
+        "class": [
+            "order",
+        ],
+        "properties": {
+            "orderNumber": 42,
+            "itemCount": 3,
+            "status": "pending",
+        },
+        "entities": [
+            {
+                "class": ["items", "collection"],
+                "rel": ["http://x.io/rels/order-items"],
+                "href": "http://api.x.io/orders/42/items",
+            },
+            {
+                "class": ["info", "customer"],
+                "rel": ["http://x.io/rels/customer"],
+                "properties": {
+                    "customerId": "pj123",
+                    "name": "Peter Joseph",
+                },
+                "links": [
+                    {
+                        "rel": ["self"],
+                        "href": "http://api.x.io/customers/pj123",
+                    },
+                ],
+            },
+        ],
+        "actions": [
+            {
+                "name": "add-item",
+                "title": "Add Item",
+                "method": "POST",
+                "href": "http://api.x.io/orders/42/items",
+                "type": "application/x-www-form-urlencoded",
+                "fields": [
+                    {
+                        "name": "orderNumber",
+                        "type": "hidden",
+                        "value": "42",
+                    },
+                    {
+                        "name": "productCode",
+                        "type": "text",
+                    },
+                    {
+                        "name": "quantity",
+                        "type": "number",
+                    },
+                ],
+            },
+        ],
+        "links": [
+            {
+                "rel": ["self"],
+                "href": "http://api.x.io/orders/42",
+            },
+            {
+                "rel": ["previous"],
+                "href": "http://api.x.io/orders/41",
+            },
+            {
+                "rel": ["next"],
+                "href": "http://api.x.io/orders/43",
+            },
+        ],
+    }
+
+    parser = JSONParser()
+    field = parser.parse_field(entity_data["actions"][0]["fields"][0])
+    action = parser.parse_action(entity_data["actions"][0])
+    link = parser.parse_link(entity_data["links"][0])
+    embedded_link = parser.parse_embedded_link(entity_data["entities"][0])
+    embedded_representation = parser.parse_embedded_representation(entity_data["entities"][1])
+    entity = parser.parse_entity(entity_data)
+
+Marshaler
+---------
+JSON marshaler has methods to marshal individual components. The following components to build JSON-serializable object.
+
+.. code-block:: python
+
+    from lila.core.field import InputType, Field
+    from lila.core.action import Method, Action
+    from lila.core.link import Link, EmbeddedLink
+    from lila.core.entity import Entity, EmbeddedRepresentation
+    from lila.serialization.json.marshaler import JSONMarshaler
+
+    field = Field(
+        name="name",
+        classes=["class"],
+        input_type=InputType.TEXT,
+        value="value",
+        title="title",
+    )
+
+    action = Action(
+        name="name",
+        target="http://example.com/action/target",
+        classes=["class"],
+        method=Method.POST,
+        title="title",
+        fields=[field],
+        media_type="application/json",
+    )
+
+    link = Link(
+        relations=["self"],
+        target="http://example.com/link/target",
+        classes=["class"],
+        title="title",
+        target_media_type="application/json",
+    )
+
+    embedded_link = EmbeddedLink(
+        relations=["items"],
+        target="http://example.com/embedded/link/target",
+        classes=["class"],
+        title="title",
+        target_media_type="application/json",
+    )
+
+    embedded_representation = EmbeddedRepresentation(
+        relations=["self"],
+        title="title",
+        classes="class",
+        properties={
+            "key": "value",
+        },
+        entities=[embedded_link],
+        links=[link],
+        actions=[action],
+    )    
+
+    entity = Entity(
+        title="title",
+        classes=["class"],
+        properties={
+            "property": 0,
+        },
+        entities=[embedded_link, embedded_representation],
+        actions=[action],
+        links=[link],
+    )
+
+    marshaler = JSONMarshaler()
+    field_data = marshaler.marshal_field(field)
+    action_data = marshaler.marshal_action(action)
+    link_data = marshaler.marshal_link(link)
+    embedded_link_data = marshaler.marshal_embedded_link(embedded_link)
+    embedded_representation_data = marshaler.marshal_embedded_representation(embedded_representation)
+    entity_data = marshaler.marshal_entity(entity)
